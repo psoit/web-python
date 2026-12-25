@@ -8,7 +8,7 @@ def uvitani():
     <html>
         <head><title>Test Python na Renderu</title></head>
         <body style="font-family: sans-serif; text-align: center; margin-top: 50px;">
-            <h1>Ahoj! Můj Python web běží na Renderu!</h1>
+            <h1>Ahoj! Můj Python web běží na Renderu a už ho i edituji!</h1>
             <p>Tento web byl nasazen bez omezení kapacity.</p>
         </body>
     </html>
