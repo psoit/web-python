@@ -1,7 +1,7 @@
 ﻿import random
 import streamlit as st
 
-st.set_page_config(page_title="Piškvorky", page_icon="⭕", layout="wide")
+st.set_page_config(page_title="Piškvorky od PSoIT", page_icon="⭕", layout="wide")
 SIZE = 10
 WIN = 5
 DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
