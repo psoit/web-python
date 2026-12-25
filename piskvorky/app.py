@@ -76,6 +76,19 @@ def reset():
 if "board" not in st.session_state or len(st.session_state.board) != SIZE * SIZE:
     reset()
 
+st.markdown("""
+<style>
+[data-testid="stMainBlockContainer"] { max-width: 720px; }
+[data-testid="stHorizontalBlock"] { gap: 0.25rem; }
+[data-testid="stHorizontalBlock"] [data-testid="stButton"] button {
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    padding: 0;
+    font-size: clamp(0.8rem, 3vw, 1.5rem);
+}
+</style>
+""", unsafe_allow_html=True)
+
 st.title("⭕ Piškvorky")
 st.write("Hraješ za **X**, počítač za **O**. Vyhrává ten, kdo jako první spojí **pět značek** v řadě, sloupci nebo šikmo.")
 board = st.session_state.board
