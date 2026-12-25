@@ -1,4 +1,4 @@
-﻿import random
+import random
 import streamlit as st
 
 st.set_page_config(page_title="Piškvorky", page_icon="⭕")
@@ -37,6 +37,9 @@ def computer_move(board):
             score = minimax(board, False)
             board[i] = ""
             choices.append((score, i))
+    # Občas zvolí náhodný tah, takže ho lze porazit.
+    if random.random() < 0.35:
+        return random.choice([i for _, i in choices])
     best = max(score for score, _ in choices)
     return random.choice([i for score, i in choices if score == best])
 
