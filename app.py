@@ -1,28 +1,21 @@
-from flask import Flask
+import streamlit as st
+import pandas as pd
+import numpy as np
 
-app = Flask(__name__)
+st.set_page_config(page_title="Moje App na Renderu", layout="wide")
+st.title("🚀 Běžíme na Render.com!")
 
-@app.route("/")
-def uvitani():
-    return """
-    <html>
-        <head><title>Test Python na Renderu i edituji.</title></head>
-        <body style="font-family: sans-serif; text-align: center; margin-top: 50px;">
-            <h1>Ahoj! Můj Python web běží na Renderu a už ho i edituji!</h1>
-            <p>Tento web byl nasazen bez omezení kapacity.</p>
-<section class="test-section">
-  <h2>Testovací nadpis sekce</h2>
-  <p>Toto je ukázkový odstavec s <strong>tučným textem</strong> a <em>kurzívou</em>.</p>
-  
-  <ul style="list-style-type: disc; padding-left: 20px;">
-    <li>První položka odrážkového seznamu</li>
-    <li>Druhá položka s <code>inline kódem</code></li>
-    <li>Třetí položka seznamu</li>
-  </ul>
-</section>
-       </body>
-    </html>
-    """
+pocet = st.slider("Vyber počet dnů", 5, 50, 20)
+data = pd.DataFrame({
+    "Tržby": np.random.randint(100, 1000, size=pocet),
+    "Návštěvnost": np.random.randint(50, 500, size=pocet)
+})
 
-if __name__ == "__main__":
-    app.run()
+st.line_chart(data)
+
+html_kod = st.text_area(
+    "Otestujte si HTML odrážky živě:",
+    '<ul style="list-style-type: disc; padding-left: 20px;"><li>První bod</li><li>Druhý bod</li></ul>'
+)
+st.markdown(html_kod, unsafe_allow_html=True)
+
