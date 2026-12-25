@@ -1,6 +1,6 @@
-﻿# Piškvorky
+# Piškvorky
 
-Hra proti počítači na poli 3 × 3. Hráč používá X a začíná.
+Hra proti počítači na poli 10 × 10. Hráč používá X a začíná. Vyhrává pět značek v řadě.
 
 ## Spuštění na počítači
 

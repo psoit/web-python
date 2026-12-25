@@ -1,47 +1,63 @@
-import random
+﻿import random
 import streamlit as st
 
-st.set_page_config(page_title="Piškvorky", page_icon="⭕")
-
-LINES = ((0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6),
-         (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6))
+st.set_page_config(page_title="Piškvorky", page_icon="⭕", layout="wide")
+SIZE = 10
+WIN = 5
+DIRECTIONS = ((0, 1), (1, 0), (1, 1), (1, -1))
 
 
 def winner(board):
-    for a, b, c in LINES:
-        if board[a] and board[a] == board[b] == board[c]:
-            return board[a]
+    for row in range(SIZE):
+        for col in range(SIZE):
+            mark = board[row * SIZE + col]
+            if not mark:
+                continue
+            for dr, dc in DIRECTIONS:
+                end_row, end_col = row + (WIN - 1) * dr, col + (WIN - 1) * dc
+                if 0 <= end_row < SIZE and 0 <= end_col < SIZE and all(
+                    board[(row + step * dr) * SIZE + col + step * dc] == mark
+                    for step in range(1, WIN)
+                ):
+                    return mark
     return None
 
 
-def minimax(board, computer_turn):
-    result = winner(board)
-    if result:
-        return 1 if result == "O" else -1
-    available = [i for i, cell in enumerate(board) if not cell]
-    if not available:
-        return 0
-    scores = []
-    for i in available:
-        board[i] = "O" if computer_turn else "X"
-        scores.append(minimax(board, not computer_turn))
-        board[i] = ""
-    return max(scores) if computer_turn else min(scores)
+def move_score(board, index, mark):
+    row, col = divmod(index, SIZE)
+    score = 0
+    for dr, dc in DIRECTIONS:
+        count = 1
+        open_ends = 0
+        for sign in (-1, 1):
+            r, c = row + sign * dr, col + sign * dc
+            while 0 <= r < SIZE and 0 <= c < SIZE and board[r * SIZE + c] == mark:
+                count += 1
+                r += sign * dr
+                c += sign * dc
+            if 0 <= r < SIZE and 0 <= c < SIZE and not board[r * SIZE + c]:
+                open_ends += 1
+        if count >= WIN:
+            score += 100000
+        elif open_ends:
+            score += (10 ** count) * open_ends
+    return score
 
 
 def computer_move(board):
-    choices = []
-    for i, cell in enumerate(board):
-        if not cell:
-            board[i] = "O"
-            score = minimax(board, False)
-            board[i] = ""
-            choices.append((score, i))
-    # Občas zvolí náhodný tah, takže ho lze porazit.
-    if random.random() < 0.35:
-        return random.choice([i for _, i in choices])
-    best = max(score for score, _ in choices)
-    return random.choice([i for score, i in choices if score == best])
+    available = [i for i, cell in enumerate(board) if not cell]
+    ranked = [(move_score(board, i, "O"), move_score(board, i, "X"), i) for i in available]
+    wins = [i for attack, _, i in ranked if attack >= 100000]
+    if wins:
+        return random.choice(wins)
+    blocks = [i for _, defense, i in ranked if defense >= 100000]
+    if blocks:
+        return random.choice(blocks)
+    if random.random() < 0.15:
+        return random.choice(available)
+    scores = [(attack + defense * 0.9, i) for attack, defense, i in ranked]
+    best = max(score for score, _ in scores)
+    return random.choice([i for score, i in scores if score == best])
 
 
 def play(index):
@@ -54,14 +70,14 @@ def play(index):
 
 
 def reset():
-    st.session_state.board = [""] * 9
+    st.session_state.board = [""] * (SIZE * SIZE)
 
 
-if "board" not in st.session_state:
+if "board" not in st.session_state or len(st.session_state.board) != SIZE * SIZE:
     reset()
 
 st.title("⭕ Piškvorky")
-st.write("Hraješ za **X**, počítač za **O**. Vyhrává ten, kdo jako první spojí tři značky v řadě.")
+st.write("Hraješ za **X**, počítač za **O**. Vyhrává ten, kdo jako první spojí **pět značek** v řadě, sloupci nebo šikmo.")
 board = st.session_state.board
 result = winner(board)
 if result == "X":
@@ -73,10 +89,10 @@ elif all(board):
 else:
     st.info("Jsi na tahu. Klikni na prázdné políčko.")
 
-for row in range(3):
-    columns = st.columns(3)
-    for col in range(3):
-        index = row * 3 + col
+for row in range(SIZE):
+    columns = st.columns(SIZE, gap="small")
+    for col in range(SIZE):
+        index = row * SIZE + col
         columns[col].button(board[index] or "　", key=f"cell_{index}",
                             on_click=play, args=(index,),
                             disabled=bool(board[index]) or bool(result) or all(board),
