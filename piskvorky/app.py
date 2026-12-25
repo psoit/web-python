@@ -89,7 +89,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-st.title("⭕ Piškvorky")
+st.title("⭕ Piškvorky od PSoIT")
 st.write("Hraješ za **X**, počítač za **O**. Vyhrává ten, kdo jako první spojí **pět značek** v řadě, sloupci nebo šikmo.")
 board = st.session_state.board
 result = winner(board)
