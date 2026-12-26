@@ -79,12 +79,28 @@ if "board" not in st.session_state or len(st.session_state.board) != SIZE * SIZE
 st.markdown("""
 <style>
 [data-testid="stMainBlockContainer"] { max-width: 720px; }
-[data-testid="stHorizontalBlock"] { gap: 0.25rem; }
+[data-testid="stHorizontalBlock"] {
+    gap: 0.25rem;
+    flex-wrap: nowrap;
+}
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+}
 [data-testid="stHorizontalBlock"] [data-testid="stButton"] button {
+    width: 100%;
     aspect-ratio: 1 / 1;
     min-height: 0;
     padding: 0;
     font-size: clamp(0.8rem, 3vw, 1.5rem);
+}
+@media (max-width: 600px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    [data-testid="stHorizontalBlock"] { gap: 0.125rem; }
 }
 </style>
 """, unsafe_allow_html=True)
